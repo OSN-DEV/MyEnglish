@@ -1,17 +1,17 @@
-import { QuestionData } from "../types/QuestonData";
+import type { Question } from "../types/Question";
 
-export const getQuestions = (): QuestionData[] => {
+export const getQuestions = (): Question[] => {
   return getQuestionsDummyProc();
 };
 
-const getQuestionsDummyProc = (): QuestionData[] => {
+const getQuestionsDummyProc = (): Question[] => {
   return [
     {
       no: 1,
       title1: "Chapter1",
       title2: "AAA",
       title3: "BBB",
-      playCount: 3,
+      askedCount: 3,
       english: `This is a pen.`,
       japanese: `これはペンです。`,
       memo: ``,
@@ -22,7 +22,7 @@ const getQuestionsDummyProc = (): QuestionData[] => {
       title1: "Chapter1",
       title2: "AAA",
       title3: "",
-      playCount: 3,
+      askedCount: 3,
       english: `That is an apple.`,
       japanese: `あれはりんごです。`,
       memo: ``,
@@ -33,7 +33,7 @@ const getQuestionsDummyProc = (): QuestionData[] => {
       title1: "Chapter1",
       title2: "AAA",
       title3: "",
-      playCount: 3,
+      askedCount: 3,
       english: `I go to school.`,
       japanese: `私は学校に行きます。`,
       memo: ``,
