@@ -30,6 +30,7 @@ import { restrictToVerticalAxis, restrictToParentElement } from "@dnd-kit/modifi
 import {
   addItem,
   getItems,
+  reloadItem,
   removeItem,
   reorderItems,
 } from "../../repositories/ItemRepository";
@@ -109,6 +110,27 @@ export const TopScreen = (props: TopScreenProps) => {
     if (entry.filePath === selectedPath) {
       setSelectedPath(null);
     }
+  };
+
+  /**
+   * 一覧の再読み込みボタンを押したときの処理.
+   * エクセルを読み込み直して、その行の内容を置き換える.
+   * 閾値などをエクセル側で直したときに、アプリを再起動せず反映するために使う.
+   * 画面上で変更した未保存の設定値は、エクセルの値で上書きされる.
+   * @param entry 再読み込みするアイテム
+   */
+  const handleReloadItem = async (entry: ItemEntry) => {
+    setErrorMessage(null);
+    let reloaded: ItemEntry;
+    try {
+      reloaded = await reloadItem(entry.filePath);
+    } catch (error) {
+      setErrorMessage(`アイテムの再読み込みに失敗しました: ${error}`);
+      return;
+    }
+    setEntries((prevEntries) =>
+      prevEntries.map((e) => (e.filePath === entry.filePath ? reloaded : e)),
+    );
   };
 
   // 並び替えの操作方法: マウス (4px 動かしたらドラッグ開始。クリックと区別する) とキーボード
@@ -265,6 +287,7 @@ export const TopScreen = (props: TopScreenProps) => {
                       entry={entry}
                       onSelect={handleSelectItem}
                       onDelete={handleDeleteItem}
+                      onReload={handleReloadItem}
                     />
                   ))}
                 </SortableContext>

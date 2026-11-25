@@ -24,6 +24,7 @@ pub fn run() {
             add_item,
             remove_item,
             reorder_items,
+            reload_item,
             get_questions,
             find_audio_file,
             save_session
@@ -72,6 +73,14 @@ fn remove_item(app: AppHandle, file_path: String) -> Result<(), String> {
 #[tauri::command]
 fn reorder_items(app: AppHandle, file_paths: Vec<String>) -> Result<(), String> {
     store::reorder_item_paths(&app, &file_paths)
+}
+
+/// 1 件分のアイテムをエクセルから読み込み直す (トップ画面の行ごとの再読み込みボタン).
+/// 閾値などをエクセル側で直したとき、アプリを再起動せずに反映するために使う.
+/// 読み込めなかった場合も Err にはせず、エラーメッセージ付きの ItemEntry を返す
+#[tauri::command]
+fn reload_item(file_path: String) -> ItemEntry {
+    load_entry(&file_path)
 }
 
 /// 1 件分のアイテムを読み込む. 失敗した場合はエラーメッセージを持たせる.

@@ -34,3 +34,12 @@ export const removeItem = async (filePath: string): Promise<void> => {
 export const reorderItems = async (filePaths: string[]): Promise<void> => {
   return invoke("reorder_items", { filePaths });
 };
+
+/**
+ * 1 件分のアイテムをエクセルから読み込み直す.
+ * 読み込めなかった場合も reject せず、エラーメッセージ付きで返却する.
+ * @param filePath エクセルのパス
+ */
+export const reloadItem = async (filePath: string): Promise<ItemEntry> => {
+  return invoke<ItemEntry>("reload_item", { filePath });
+};
