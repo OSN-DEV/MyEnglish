@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "my-english",
+  "productName": "My English Exercise",
   "version": "0.1.0",
   "identifier": "jp.ne.tenpokei.my-english",
   "build": {
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "my-english",
+        "title": "My English Exercise",
         "width": 800,
         "height": 600
       }

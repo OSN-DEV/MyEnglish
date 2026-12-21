@@ -237,7 +237,7 @@ export const TopScreen = (props: TopScreenProps) => {
             <BookOpenCheck className="w-4  h-4" />
           </div>
           <h1 className="font-bold text-slate-800 text-lg tracking-tight">
-            My English
+            My English Exercise
           </h1>
         </div>
         <span className="text-xs font-medium px-2.5 py-1 bg-indigo-50 text-indigo-600 rounded-full border border-indigo-100">
