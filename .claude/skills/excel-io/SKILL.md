@@ -23,7 +23,7 @@ description: 教材エクセルの読み込み・書き戻し・インポート�
 | 9 | questionCount | number (`0` = 全件) | | ○ | `10` |
 | 10 | questionOrder | `0` = head / `1` = fewer | | ○ | `0` |
 | 11 | autoPlay | bool (`TRUE`/`FALSE`、大文字小文字を区別しない) | | ○ | `TRUE` |
-| 12 | repeatCount | number | | ○ | `1` |
+| 12 | repeatCount | number (`0` = 無制限) | | ○ | `1` |
 | 13 | autoMove | bool | | ○ | `FALSE` |
 | 14 | playbackSpeed | number | | ○ | `1.0` |
 

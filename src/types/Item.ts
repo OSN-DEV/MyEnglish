@@ -27,7 +27,7 @@ export interface Item {
   questionOrder: QuestionOrder;
   /** 自動再生 */
   autoPlay: boolean;
-  /** 再生回数 */
+  /** 再生回数 (0 は無制限) */
   repeatCount: number;
   /** 再生後に次の問題へ移動する */
   autoMove: boolean;

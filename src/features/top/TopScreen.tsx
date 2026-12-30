@@ -424,7 +424,8 @@ export const TopScreen = (props: TopScreenProps) => {
                   key={selectedPath}
                   id="setting-loop"
                   value={currentItem?.repeatCount ?? null}
-                  min={1}
+                  min={0}
+                  title="0 で無制限"
                   onChange={(value) => handleFieldChange("repeatCount", value)}
                 />
                 <span className="text-[10px] text-slate-400 pr-2">回</span>
