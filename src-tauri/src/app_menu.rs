@@ -1,40 +1,57 @@
-use tauri::menu::{Menu, MenuEvent, MenuItem, Submenu};
+use tauri::menu::{Menu, MenuEvent, MenuItem, PredefinedMenuItem, Submenu, WINDOW_SUBMENU_ID};
 use tauri::{AppHandle, Manager, Runtime};
 use tauri_plugin_opener::OpenerExt;
 
-const OPEN_APP_DATA_DIR_ID: &str = "debug_open_app_data_dir";
-const OPEN_DEVTOOLS_ID: &str = "debug_open_devtools";
+const OPEN_APP_DATA_DIR_ID: &str = "open_app_data_dir";
+const OPEN_DEVTOOLS_ID: &str = "open_devtools";
 
-/// 標準のメニューに「デバッグ」メニューを追加したメニューを作る.
-/// (Menu::default を使うのは、macOS でコピー&ペーストなどの標準メニューを残すため)
+/// アプリケーションのメニューを作る.
+/// 「My English Exercise」と「Window」の 2 つだけを並べる (Menu::default は使わない).
+/// macOS では先頭のサブメニューが、アプリ名のメニューとして表示される
 pub fn build<R: Runtime>(app: &AppHandle<R>) -> tauri::Result<Menu<R>> {
-    let menu = Menu::default(app)?;
-    let debug_menu = Submenu::with_items(
+    let app_menu = Submenu::with_items(
         app,
-        "デバッグ",
+        "My English Exercise",
         true,
         &[
             &MenuItem::with_id(
                 app,
                 OPEN_APP_DATA_DIR_ID,
-                "アプリデータのフォルダを開く",
+                "Open App Data Folder",
                 true,
                 None::<&str>,
             )?,
             &MenuItem::with_id(
                 app,
                 OPEN_DEVTOOLS_ID,
-                "開発者ツールを開く",
+                "Open Developer Tool",
                 true,
                 Some("CmdOrCtrl+Alt+I"),
             )?,
+            // PredefinedMenuItem: OS 標準の動作を持つ項目. 終了処理を自分で書かなくてよい
+            &PredefinedMenuItem::quit(app, Some("Quit"))?,
         ],
     )?;
-    menu.append(&debug_menu)?;
-    Ok(menu)
+    // 項目は Menu::default の Window メニューと同じ.
+    // WINDOW_SUBMENU_ID を付けると、macOS が標準の Window メニューとして扱う
+    let window_menu = Submenu::with_id_and_items(
+        app,
+        WINDOW_SUBMENU_ID,
+        "Window",
+        true,
+        &[
+            &PredefinedMenuItem::minimize(app, None)?,
+            &PredefinedMenuItem::maximize(app, None)?,
+            // #[cfg(...)]: 条件に合う OS のときだけ、直後の要素をコンパイルする
+            #[cfg(target_os = "macos")]
+            &PredefinedMenuItem::separator(app)?,
+            &PredefinedMenuItem::close_window(app, None)?,
+        ],
+    )?;
+    Menu::with_items(app, &[&app_menu, &window_menu])
 }
 
-/// 「デバッグ」メニューのクリックを処理する.
+/// メニューのクリックを処理する.
 pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
     let result = match event.id().as_ref() {
         OPEN_APP_DATA_DIR_ID => open_app_data_dir(app),
@@ -42,7 +59,7 @@ pub fn handle_event<R: Runtime>(app: &AppHandle<R>, event: MenuEvent) {
         _ => Ok(()),
     };
     if let Err(e) = result {
-        eprintln!("デバッグメニューの処理に失敗しました: {}", e);
+        eprintln!("メニューの処理に失敗しました: {}", e);
     }
 }
 

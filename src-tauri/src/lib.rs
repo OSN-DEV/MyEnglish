@@ -1,5 +1,5 @@
+pub mod app_menu;
 pub mod audio;
-pub mod debug_menu;
 pub mod excel;
 pub mod model;
 pub mod question_sheet;
@@ -17,8 +17,8 @@ pub fn run() {
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .menu(debug_menu::build)
-        .on_menu_event(debug_menu::handle_event)
+        .menu(app_menu::build)
+        .on_menu_event(app_menu::handle_event)
         .invoke_handler(tauri::generate_handler![
             get_items,
             add_item,
