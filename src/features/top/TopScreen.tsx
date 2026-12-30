@@ -35,6 +35,7 @@ import {
   reorderItems,
 } from "../../repositories/ItemRepository";
 import { ItemRow } from "./components/ItemRow";
+import { NumberInput } from "./components/NumberInput";
 import type { Item, ItemEntry } from "../../types/Item";
 import { SPEED_OPTIONS } from "../../constants";
 import Loading from "../../components/Loading";
@@ -338,17 +339,17 @@ export const TopScreen = (props: TopScreenProps) => {
               <label className="text-xs font-semibold text-slate-600">
                 出題数
               </label>
-              <input
-                onChange={(e) =>
-                  handleFieldChange("questionCount", Number(e.target.value))
-                }
-                value={currentItem?.questionCount ?? ""}
-                type="number"
-                id="setting-count"
-                min="0"
-                title="0 で全件"
-                className="w-12 text-center text-xs py-1.5 font-medium bg-transparent focus:outline-none"
-              />
+              <div className="border border-slate-200 rounded-lg overflow-hidden bg-slate-50 focus-within:border-indigo-500 transition">
+                {/* key: アイテムを切り替えたら、入力途中の文字を捨てる */}
+                <NumberInput
+                  key={selectedPath}
+                  id="setting-count"
+                  value={currentItem?.questionCount ?? null}
+                  min={0}
+                  title="0 で全件"
+                  onChange={(value) => handleFieldChange("questionCount", value)}
+                />
+              </div>
             </div>
 
             {/* 出題順 */}
@@ -418,16 +419,13 @@ export const TopScreen = (props: TopScreenProps) => {
               <label className="text-xs font-semibold text-slate-600">
                 再生回数
               </label>
-              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50">
-                <input
-                  type="number"
+              <div className="flex items-center border border-slate-200 rounded-lg overflow-hidden bg-slate-50 focus-within:border-indigo-500 transition">
+                <NumberInput
+                  key={selectedPath}
                   id="setting-loop"
-                  onChange={(e) =>
-                    handleFieldChange("repeatCount", Number(e.target.value))
-                  }
-                  value={currentItem?.repeatCount ?? ""}
-                  min="1"
-                  className="w-12 text-center text-xs py-1.5 font-medium bg-transparent focus:outline-none"
+                  value={currentItem?.repeatCount ?? null}
+                  min={1}
+                  onChange={(value) => handleFieldChange("repeatCount", value)}
                 />
                 <span className="text-[10px] text-slate-400 pr-2">回</span>
               </div>

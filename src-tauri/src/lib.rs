@@ -1,6 +1,7 @@
 pub mod app_menu;
 pub mod audio;
 pub mod excel;
+pub mod ime;
 pub mod model;
 pub mod question_sheet;
 pub mod session_writer;
@@ -27,10 +28,17 @@ pub fn run() {
             reload_item,
             get_questions,
             find_audio_file,
-            save_session
+            save_session,
+            set_ime_enabled
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("error while running tauri application")
+        .run(|_app, event| {
+            // 数字の入力欄にフォーカスしたまま終了しても、入力方法を元に戻す
+            if let tauri::RunEvent::Exit = event {
+                ime::restore();
+            }
+        });
 }
 
 /// 登録済みのアイテム一覧を取得する.
@@ -117,6 +125,13 @@ fn get_questions(item: Item) -> Result<Vec<Question>, String> {
 #[tauri::command]
 fn find_audio_file(candidates: Vec<String>) -> Option<String> {
     audio::find_existing_file(&candidates)
+}
+
+/// 日本語入力 (IME) の有効・無効を切り替える (数字だけの入力欄で使う).
+/// window には、このコマンドを呼び出したウィンドウが Tauri から渡される
+#[tauri::command]
+fn set_ime_enabled(window: tauri::WebviewWindow, is_enabled: bool) -> Result<(), String> {
+    ime::set_enabled(&window, is_enabled)
 }
 
 /// セッションの結果をエクセルへ書き戻す (セッション終了時に 1 回).
