@@ -1,7 +1,11 @@
 // https://github.com/mathnya/umya-spreadsheet
 
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use umya_spreadsheet::{Workbook, Worksheet, reader, writer};
+
+/// AppleDouble 形式 (macOS が作る `._〜` ファイル) の先頭 4 バイト.
+const APPLE_DOUBLE_MAGIC: [u8; 4] = [0x00, 0x05, 0x16, 0x07];
 
 /// エクセルブックの読み書きを行う.
 /// ブックは開いた時点で全体をメモリに読み込むため、ファイルを開いたままにはしない.
@@ -67,8 +71,36 @@ impl ExcelHandler {
     pub fn save(&self) -> Result<(), String> {
         writer::xlsx::write(&self.book, &self.file_path)
             .map_err(|e| format!("Excelの保存に失敗しました: {:?}", e))?;
+        // ブックの保存は済んでいるので、隠しファイルを消せなくても保存は成功として扱う
+        if let Err(e) = remove_apple_double(&self.file_path) {
+            eprintln!("隠しファイル (._) の削除に失敗しました: {}", e);
+        }
         Ok(())
     }
+}
+
+/// ブックに対応する隠しファイル `._{ファイル名}` を削除する (無ければ何もしない).
+/// Windows の共有フォルダなど、拡張属性を保存できない場所に書き込むと macOS が自動で作る.
+/// 同じ名前の無関係なファイルを消さないよう、中身が AppleDouble 形式のときだけ削除する
+fn remove_apple_double(book_path: &Path) -> std::io::Result<()> {
+    // let ... else: パターンに合わなければ else 側で抜ける
+    let Some(file_name) = book_path.file_name() else {
+        return Ok(());
+    };
+    let mut hidden_name = std::ffi::OsString::from("._");
+    hidden_name.push(file_name);
+    let hidden_path = book_path.with_file_name(hidden_name);
+
+    if !hidden_path.is_file() {
+        return Ok(());
+    }
+    let mut magic = [0u8; 4];
+    // 開いたファイルはこの文の終わりで閉じられる (Windows では開いたままだと削除できない)
+    std::fs::File::open(&hidden_path)?.read_exact(&mut magic)?;
+    if magic == APPLE_DOUBLE_MAGIC {
+        std::fs::remove_file(&hidden_path)?;
+    }
+    Ok(())
 }
 
 /// 読み込み用のシート (`ExcelHandler::sheet` で取得).
@@ -179,6 +211,33 @@ mod tests {
         assert_eq!(sheet.get_cell_rc(2, 3), "world");
 
         std::fs::remove_file(&path).ok();
+    }
+
+    /// ブックに対応する隠しファイルを作り、保存後にも残っているかを返す.
+    fn is_hidden_file_left_after_save(name: &str, content: &[u8]) -> bool {
+        let path = temp_path(name);
+        let file_name = path.file_name().unwrap().to_str().unwrap();
+        let hidden_path = path.with_file_name(format!("._{}", file_name));
+        std::fs::write(&hidden_path, content).unwrap();
+
+        ExcelHandler::create_new(&path).save().unwrap();
+
+        assert!(path.exists());
+        let is_left = hidden_path.exists();
+        std::fs::remove_file(&hidden_path).ok();
+        std::fs::remove_file(&path).ok();
+        is_left
+    }
+
+    #[test]
+    fn 保存すると_macos_の隠しファイルを削除する() {
+        let content = [0x00, 0x05, 0x16, 0x07, 0x00, 0x02];
+        assert!(!is_hidden_file_left_after_save("apple_double", &content));
+    }
+
+    #[test]
+    fn 形式が違う同名のファイルは削除しない() {
+        assert!(is_hidden_file_left_after_save("not_apple_double", b"memo text"));
     }
 
     #[test]
