@@ -1,6 +1,7 @@
 pub mod app_menu;
 pub mod audio;
 pub mod excel;
+pub mod folder;
 pub mod ime;
 pub mod model;
 pub mod question_sheet;
@@ -26,6 +27,7 @@ pub fn run() {
             remove_item,
             reorder_items,
             reload_item,
+            show_item_folder,
             get_questions,
             find_audio_file,
             save_session,
@@ -89,6 +91,12 @@ fn reorder_items(app: AppHandle, file_paths: Vec<String>) -> Result<(), String> 
 #[tauri::command]
 fn reload_item(file_path: String) -> ItemEntry {
     load_entry(&file_path)
+}
+
+/// エクセルの格納フォルダを Finder / エクスプローラーで表示する.
+#[tauri::command]
+fn show_item_folder(app: AppHandle, file_path: String) -> Result<(), String> {
+    folder::show_containing_folder(&app, &file_path)
 }
 
 /// 1 件分のアイテムを読み込む. 失敗した場合はエラーメッセージを持たせる.

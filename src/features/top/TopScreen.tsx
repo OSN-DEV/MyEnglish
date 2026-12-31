@@ -33,6 +33,7 @@ import {
   reloadItem,
   removeItem,
   reorderItems,
+  showItemFolder,
 } from "../../repositories/ItemRepository";
 import { ItemRow } from "./components/ItemRow";
 import { NumberInput } from "./components/NumberInput";
@@ -132,6 +133,20 @@ export const TopScreen = (props: TopScreenProps) => {
     setEntries((prevEntries) =>
       prevEntries.map((e) => (e.filePath === entry.filePath ? reloaded : e)),
     );
+  };
+
+  /**
+   * 一覧の格納フォルダ表示ボタンを押したときの処理.
+   * エクセルの格納フォルダを Finder / エクスプローラーで表示する.
+   * @param entry 対象のアイテム
+   */
+  const handleShowFolder = async (entry: ItemEntry) => {
+    setErrorMessage(null);
+    try {
+      await showItemFolder(entry.filePath);
+    } catch (error) {
+      setErrorMessage(`格納フォルダの表示に失敗しました: ${error}`);
+    }
   };
 
   // 並び替えの操作方法: マウス (4px 動かしたらドラッグ開始。クリックと区別する) とキーボード
@@ -289,6 +304,7 @@ export const TopScreen = (props: TopScreenProps) => {
                       onSelect={handleSelectItem}
                       onDelete={handleDeleteItem}
                       onReload={handleReloadItem}
+                      onShowFolder={handleShowFolder}
                     />
                   ))}
                 </SortableContext>

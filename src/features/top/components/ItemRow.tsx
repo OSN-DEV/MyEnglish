@@ -1,4 +1,4 @@
-import { File, GripVertical, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
+import { File, FolderOpen, GripVertical, RefreshCw, Trash2, TriangleAlert } from "lucide-react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ItemEntry } from "../../../types/Item";
@@ -9,16 +9,17 @@ interface ItemRowProps {
   onSelect: (entry: ItemEntry) => void;
   onDelete: (entry: ItemEntry) => void;
   onReload: (entry: ItemEntry) => void;
+  onShowFolder: (entry: ItemEntry) => void;
 }
 
 /**
  * アイテム一覧の 1 行.
- * 行のクリックで選択、再読み込みボタンでエクセルの読み込み直し、削除ボタンで削除を親へ通知する.
+ * 行のクリックで選択、フォルダボタンで格納フォルダの表示、再読み込みボタンでエクセルの読み込み直し、削除ボタンで削除を親へ通知する.
  * 左端のつまみをドラッグすると並び替えられる (並び替えの確定は親の DndContext で行う).
  * 読み込めなかったアイテムは、ファイル名とエラーメッセージを表示する.
  */
 export const ItemRow = (props: ItemRowProps) => {
-  const { isSelected, entry, onSelect, onDelete, onReload } = props;
+  const { isSelected, entry, onSelect, onDelete, onReload, onShowFolder } = props;
   const { item } = entry;
   const fileName = entry.filePath.split(/[\\/]/).pop() ?? entry.filePath;
 
@@ -70,6 +71,17 @@ export const ItemRow = (props: ItemRowProps) => {
         </div>
       </div>
       <div className="flex items-center shrink-0">
+        <button
+          title="格納フォルダを表示"
+          onClick={(e) => {
+            // 行の選択が同時に走らないようにする
+            e.stopPropagation();
+            onShowFolder(entry);
+          }}
+          className="p-1.5 text-slate-300 hover:text-indigo-500 hover:bg-indigo-50 rounded-lg transition opacity-0 group-hover:opacity-100"
+        >
+          <FolderOpen className="w-4 h-4" />
+        </button>
         <button
           title="エクセルを再読み込み"
           onClick={(e) => {

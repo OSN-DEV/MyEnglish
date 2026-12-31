@@ -43,3 +43,12 @@ export const reorderItems = async (filePaths: string[]): Promise<void> => {
 export const reloadItem = async (filePath: string): Promise<ItemEntry> => {
   return invoke<ItemEntry>("reload_item", { filePath });
 };
+
+/**
+ * エクセルの格納フォルダを Finder / エクスプローラーで表示する.
+ * エクセルが見つからない場合はフォルダだけを開き、フォルダも無ければ reject する.
+ * @param filePath エクセルのパス
+ */
+export const showItemFolder = async (filePath: string): Promise<void> => {
+  return invoke("show_item_folder", { filePath });
+};
